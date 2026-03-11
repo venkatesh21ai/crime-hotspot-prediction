@@ -1,0 +1,7 @@
+services:
+  crime-hotspot-app:
+    build: .
+    container_name: crime-hotspot-app
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

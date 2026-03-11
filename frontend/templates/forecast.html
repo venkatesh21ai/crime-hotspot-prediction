@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crime Forecasting Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/forecast.css" />
+  </head>
+  <body>
+    <main class="forecast-layout">
+      <header class="hero-panel">
+        <div>
+          <p class="eyebrow">Forecasting Workspace</p>
+          <h1>Crime Forecasting and Risk Outlook</h1>
+          <p class="hero-copy">Separate planning dashboard for forward-looking hotspot signals, projected incident load, and near-term zone prioritization.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="ghost-link" href="/">Open Operational Dashboard</a>
+        </div>
+      </header>
+
+      <section class="forecast-toolbar panel">
+        <label>
+          Zone
+          <select id="forecastZone">
+            <option value="">All Zones</option>
+          </select>
+        </label>
+        <label>
+          Crime Type
+          <select id="forecastCrimeType">
+            <option value="">All Types</option>
+          </select>
+        </label>
+        <label>
+          Forecast Horizon
+          <select id="forecastHorizon">
+            <option value="7">7 Days</option>
+            <option value="14" selected>14 Days</option>
+            <option value="21">21 Days</option>
+            <option value="30">30 Days</option>
+          </select>
+        </label>
+        <button id="forecastRefresh" type="button">Refresh Forecast</button>
+      </section>
+
+      <section class="forecast-stats" id="forecastStats"></section>
+
+      <section class="forecast-grid">
+        <article class="panel chart-panel">
+          <div class="panel-header">
+            <h2>Incident Volume Forecast</h2>
+            <p>Last 30 days vs projected next window</p>
+          </div>
+          <canvas id="incidentForecastChart"></canvas>
+        </article>
+
+        <article class="panel summary-panel">
+          <div class="panel-header">
+            <h2>Forecast Notes</h2>
+            <p>Planning assumptions and output summary</p>
+          </div>
+          <div id="forecastSummary"></div>
+        </article>
+      </section>
+
+      <section class="forecast-grid secondary-grid">
+        <article class="panel chart-panel">
+          <div class="panel-header">
+            <h2>Hotspot Probability Outlook</h2>
+            <p>Projected hotspot intensity for the selected scope</p>
+          </div>
+          <canvas id="hotspotForecastChart"></canvas>
+        </article>
+
+        <article class="panel table-panel">
+          <div class="panel-header">
+            <h2>Top Zones by Projected Risk</h2>
+            <p>Forward-looking ranking for short-term resource allocation</p>
+          </div>
+          <div class="table-shell">
+            <table id="forecastZoneTable">
+              <thead>
+                <tr>
+                  <th>Zone</th>
+                  <th>Projected Incidents</th>
+                  <th>Hotspot Rate</th>
+                  <th>Avg Risk</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="/static/forecast.js"></script>
+  </body>
+</html>
