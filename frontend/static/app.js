@@ -30,8 +30,6 @@ let searchMarker = null;
 let resolveTimer = null;
 let hourlyChart;
 let typeChart;
-let forecastIncidentChart;
-let forecastHotspotChart;
 
 function safeNum(value) {
   return Number(value || 0);
@@ -46,14 +44,6 @@ function setForecastError(message) {
   forecastStats.innerHTML = "";
   forecastZoneTable.innerHTML = "";
   forecastSummary.innerHTML = `<article class="forecast-note"><strong>Forecast load failed</strong><div>${message}</div></article>`;
-  if (forecastIncidentChart) {
-    forecastIncidentChart.destroy();
-    forecastIncidentChart = null;
-  }
-  if (forecastHotspotChart) {
-    forecastHotspotChart.destroy();
-    forecastHotspotChart = null;
-  }
 }
 
 function renderStats(insights) {
@@ -66,10 +56,7 @@ function renderStats(insights) {
   ];
 
   statsCards.innerHTML = cards
-    .map(
-      ([label, value]) =>
-        `<article class="card"><div class="label">${label}</div><div class="value">${value}</div></article>`
-    )
+    .map(([label, value]) => `<article class="card"><div class="label">${label}</div><div class="value">${value}</div></article>`)
     .join("");
 }
 
@@ -107,16 +94,14 @@ function renderCharts(insights) {
     type: "line",
     data: {
       labels: hours.map((h) => h.hour),
-      datasets: [
-        {
-          label: "Hotspot Rate",
-          data: hours.map((h) => Number(h.hotspot_rate || 0)),
-          borderColor: "#1457ff",
-          backgroundColor: "rgba(20, 87, 255, 0.16)",
-          tension: 0.35,
-          fill: true,
-        },
-      ],
+      datasets: [{
+        label: "Hotspot Rate",
+        data: hours.map((h) => Number(h.hotspot_rate || 0)),
+        borderColor: "#1457ff",
+        backgroundColor: "rgba(20, 87, 255, 0.16)",
+        tension: 0.35,
+        fill: true,
+      }],
     },
     options: { scales: { y: { min: 0, max: 1 } } },
   });
@@ -125,13 +110,11 @@ function renderCharts(insights) {
     type: "bar",
     data: {
       labels: types.map((t) => t.crime_type),
-      datasets: [
-        {
-          label: "Incidents",
-          data: types.map((t) => t.total),
-          backgroundColor: ["#1457ff", "#2d7dff", "#5b9cff", "#58b7ff", "#44b09e", "#39a86d", "#7f8ea7"],
-        },
-      ],
+      datasets: [{
+        label: "Incidents",
+        data: types.map((t) => t.total),
+        backgroundColor: ["#1457ff", "#2d7dff", "#5b9cff", "#58b7ff", "#44b09e", "#39a86d", "#7f8ea7"],
+      }],
     },
   });
 }
@@ -150,9 +133,7 @@ function renderHotspots(hotspots) {
       fillOpacity: 0.3,
       weight: 1,
     })
-      .bindPopup(
-        `Incidents: ${h.incidents}<br>Avg Risk: ${Number(h.avg_risk).toFixed(3)}<br>Hotspot Rate: ${(Number(h.hotspot_rate) * 100).toFixed(1)}%`
-      )
+      .bindPopup(`Incidents: ${h.incidents}<br>Avg Risk: ${Number(h.avg_risk).toFixed(3)}<br>Hotspot Rate: ${(Number(h.hotspot_rate) * 100).toFixed(1)}%`)
       .addTo(markers);
   });
 }
@@ -160,33 +141,14 @@ function renderHotspots(hotspots) {
 function renderForecastStats(summary, series) {
   const peakDay = summary.peak_forecast_day;
   const cards = [
-    {
-      label: "Projected Incidents",
-      value: safeNum(summary.total_projected_incidents).toFixed(1),
-      subtext: `Next ${series.filters.horizon_days} days`,
-    },
-    {
-      label: "Average Confidence",
-      value: `${(safeNum(summary.average_confidence) * 100).toFixed(1)}%`,
-      subtext: "Forecast envelope",
-    },
-    {
-      label: "Peak Hotspot Rate",
-      value: peakDay ? `${(safeNum(peakDay.predicted_hotspot_rate) * 100).toFixed(1)}%` : "0.0%",
-      subtext: peakDay ? peakDay.date : "No forecast",
-    },
-    {
-      label: "Average Forecast Risk",
-      value: `${(average(series.forecast.map((item) => item.predicted_avg_risk)) * 100).toFixed(1)}%`,
-      subtext: "Expected risk level",
-    },
+    { label: "Projected Incidents", value: safeNum(summary.total_projected_incidents).toFixed(1), subtext: `Next ${series.filters.horizon_days} days` },
+    { label: "Average Confidence", value: `${(safeNum(summary.average_confidence) * 100).toFixed(1)}%`, subtext: "Forecast envelope" },
+    { label: "Peak Hotspot Rate", value: peakDay ? `${(safeNum(peakDay.predicted_hotspot_rate) * 100).toFixed(1)}%` : "0.0%", subtext: peakDay ? peakDay.date : "No forecast" },
+    { label: "Average Forecast Risk", value: `${(average(series.forecast.map((item) => item.predicted_avg_risk)) * 100).toFixed(1)}%`, subtext: "Expected risk level" },
   ];
 
   forecastStats.innerHTML = cards
-    .map(
-      (card) =>
-        `<article class="card forecast-card"><div class="label">${card.label}</div><div class="value">${card.value}</div><div class="subtext">${card.subtext}</div></article>`
-    )
+    .map((card) => `<article class="card forecast-card"><div class="label">${card.label}</div><div class="value">${card.value}</div><div class="subtext">${card.subtext}</div></article>`)
     .join("");
 }
 
@@ -210,72 +172,8 @@ function renderForecastSummary(summary, series) {
 
 function renderForecastZoneTable(rows) {
   forecastZoneTable.innerHTML = rows
-    .map(
-      (row) =>
-        `<tr><td>${row.zone}</td><td>${safeNum(row.projected_incidents).toFixed(1)}</td><td>${(safeNum(row.projected_hotspot_rate) * 100).toFixed(1)}%</td><td>${(safeNum(row.projected_avg_risk) * 100).toFixed(1)}%</td></tr>`
-    )
+    .map((row) => `<tr><td>${row.zone}</td><td>${safeNum(row.projected_incidents).toFixed(1)}</td><td>${(safeNum(row.projected_hotspot_rate) * 100).toFixed(1)}%</td><td>${(safeNum(row.projected_avg_risk) * 100).toFixed(1)}%</td></tr>`)
     .join("");
-}
-
-function renderForecastCharts(series) {
-  const history = series.history || [];
-  const forecast = series.forecast || [];
-  const historyLabels = history.map((item) => item.date);
-  const forecastLabels = forecast.map((item) => item.date);
-
-  if (forecastIncidentChart) forecastIncidentChart.destroy();
-  if (forecastHotspotChart) forecastHotspotChart.destroy();
-
-  forecastIncidentChart = new Chart(document.getElementById("forecastIncidentChart"), {
-    type: "line",
-    data: {
-      labels: [...historyLabels, ...forecastLabels],
-      datasets: [
-        {
-          label: "Historical Incidents",
-          data: [...history.map((item) => item.incidents), ...forecast.map(() => null)],
-          borderColor: "#1457ff",
-          backgroundColor: "rgba(20, 87, 255, 0.14)",
-          tension: 0.28,
-          fill: true,
-        },
-        {
-          label: "Projected Incidents",
-          data: [...history.map(() => null), ...forecast.map((item) => item.predicted_incidents)],
-          borderColor: "#ef6a45",
-          backgroundColor: "rgba(239, 106, 69, 0.18)",
-          borderDash: [8, 5],
-          tension: 0.28,
-          fill: true,
-        },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: true } },
-    },
-  });
-
-  forecastHotspotChart = new Chart(document.getElementById("forecastHotspotChart"), {
-    type: "bar",
-    data: {
-      labels: forecastLabels,
-      datasets: [
-        {
-          label: "Projected Hotspot Rate",
-          data: forecast.map((item) => item.predicted_hotspot_rate),
-          backgroundColor: forecast.map((item) => (item.predicted_hotspot_rate >= 0.7 ? "#ef6a45" : item.predicted_hotspot_rate >= 0.5 ? "#1457ff" : "#0b8f5c")),
-        },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: { y: { min: 0, max: 1 } },
-      plugins: { legend: { display: true } },
-    },
-  });
 }
 
 async function resolveAndPinLocation() {
@@ -333,7 +231,6 @@ async function loadForecastDashboard() {
   renderForecastStats(payload.summary, payload.series);
   renderForecastSummary(payload.summary, payload.series);
   renderForecastZoneTable(payload.zone_ranking || []);
-  renderForecastCharts(payload.series);
 }
 
 async function loadDashboard() {
