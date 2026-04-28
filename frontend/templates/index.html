@@ -1,231 +1,68 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AI Crime Hotspot Prediction</title>
+    <title>Tamil Nadu Crime Search</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@500;700&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-      crossorigin=""
-    />
-    <link rel="stylesheet" href="/static/styles.css?v=20260325c" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="/static/styles.css?v=20260410d" />
   </head>
   <body>
-    <main class="layout">
-      <header class="topbar">
+    <main class="layout simple-layout">
+      <header class="simple-header">
         <div>
-          <p class="tag">MSc AI&DS Final Semester Project</p>
-          <h1>AI-Driven Crime Hotspot Intelligence Dashboard</h1>
+          <p class="eyebrow">Tamil Nadu Crime Search Demo</p>
+          <h1>Tamil Nadu Crime Search</h1>
+          <p class="hero-copy">Search a location in Tamil Nadu. The system maps it to the correct district, pins it on the map, and shows 20 crime records for that district.</p>
         </div>
-        <div class="badge">Operational View</div>
       </header>
 
-      <section class="toolbar panel">
-        <div class="toolbar-left">
-          <label>
-            Crime Type Filter
-            <select id="crimeTypeFilter">
-              <option value="">All Types</option>
-              <option>Theft</option>
-              <option>Burglary</option>
-              <option>Assault</option>
-              <option>Robbery</option>
-              <option>Fraud</option>
-              <option>Vandalism</option>
-              <option>Cybercrime</option>
-            </select>
+      <section class="simple-search panel">
+        <div class="search-row">
+          <label class="wide-label">
+            Location / Area / District
+            <input id="searchInput" list="areaSuggestions" placeholder="e.g., Chennai, Madurai, Tirunelveli, Perambur, Kuthalam" />
+            <datalist id="areaSuggestions"></datalist>
           </label>
-          <label>
-            Hotspots on Map
-            <select id="topNFilter">
-              <option value="50">50</option>
-              <option value="80" selected>80</option>
-              <option value="120">120</option>
-            </select>
-          </label>
+          <button id="searchBtn" type="button">Search</button>
         </div>
-        <button id="refreshBtn" type="button">Refresh Dashboard</button>
+        <div class="result-meta">
+          <span id="resultCountBadge" class="count-badge">0 records</span>
+          <span class="meta-note">The search resolves to a Tamil Nadu district and returns 20 records for that district.</span>
+        </div>
       </section>
 
-      <section class="stats" id="statsCards"></section>
-
-      <section class="panel grid-main">
-        <article class="subpanel map-panel">
-          <div class="panel-head">
-            <h2>City Hotspot Map</h2>
+      <section class="map-result-grid">
+        <article class="panel map-card">
+          <div class="panel-head compact-head">
+            <h2>Map View</h2>
+            <p class="section-copy">Click a district marker to autofill the search box and load its crime records.</p>
           </div>
           <div id="map"></div>
         </article>
 
-        <div class="stack">
-          <article class="subpanel">
-            <div class="panel-head">
-              <h3>Quick Prediction (Type City/Area Name)</h3>
-            </div>
-            <form id="predictForm">
-              <div class="form-grid">
-                <label>Location Name (City/Zone)
-                  <input name="location_name" id="locationInput" list="locationSuggestions" placeholder="e.g., Bengaluru, Downtown, Market Belt" />
-                  <datalist id="locationSuggestions"></datalist>
-                </label>
-                <label>Crime Type
-                  <select name="crime_type">
-                    <option>Theft</option>
-                    <option>Burglary</option>
-                    <option>Assault</option>
-                    <option>Robbery</option>
-                    <option>Fraud</option>
-                    <option>Vandalism</option>
-                    <option>Cybercrime</option>
-                  </select>
-                </label>
-                <label>Hour <input type="number" name="hour" min="0" max="23" value="21" required /></label>
-                <label>Day (0-6) <input type="number" name="day_of_week" min="0" max="6" value="5" required /></label>
-                <label>Month <input type="number" name="month" min="1" max="12" value="10" required /></label>
-                <label>Population Density <input type="number" name="population_density" value="12000" required /></label>
-                <label>Weather
-                  <select name="weather">
-                    <option>Clear</option>
-                    <option>Cloudy</option>
-                    <option>Rainy</option>
-                    <option>Stormy</option>
-                  </select>
-                </label>
-                <label>Latitude (Optional)
-                  <input id="latitudeInput" step="any" name="latitude" placeholder="Auto from location name" />
-                </label>
-                <label>Longitude (Optional)
-                  <input id="longitudeInput" step="any" name="longitude" placeholder="Auto from location name" />
-                </label>
-              </div>
-              <button type="submit">Run Prediction</button>
-            </form>
-            <div id="predictResult" class="result"></div>
-          </article>
-
-          <article class="subpanel" id="modelMeta"></article>
-        </div>
-      </section>
-
-      <section class="panel grid-two">
-        <article class="subpanel">
-          <h3>Hourly Hotspot Pattern</h3>
-          <canvas id="hourlyChart"></canvas>
-        </article>
-        <article class="subpanel">
-          <h3>Crime Type Distribution</h3>
-          <canvas id="typeChart"></canvas>
+        <article class="panel quick-card">
+          <div class="panel-head compact-head">
+            <h2>Top Result</h2>
+            <p class="section-copy">The first district-specific result appears here.</p>
+          </div>
+          <div id="featuredCard" class="mini-featured"></div>
         </article>
       </section>
 
-      <section class="panel grid-two">
-        <article class="subpanel">
-          <h3>Top Risk Zones</h3>
-          <div class="table-wrap">
-            <table id="zoneTable">
-              <thead>
-                <tr>
-                  <th>Zone</th>
-                  <th>Total Incidents</th>
-                  <th>Avg Risk</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </article>
-
-        <article class="subpanel">
-          <h3>Recent Incidents</h3>
-          <div class="table-wrap incidents-wrap">
-            <table id="incidentTable">
-              <thead>
-                <tr>
-                  <th>Timestamp</th>
-                  <th>Type</th>
-                  <th>Zone</th>
-                  <th>Risk</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </article>
-      </section>
-
-      <section class="panel forecast-panel">
-        <div class="panel-head forecast-head">
-          <div>
-            <h2>Forecasting Dashboard</h2>
-            <p class="section-copy">Forward-looking outlook for projected incidents, hotspot intensity, and near-term zone prioritization.</p>
-          </div>
+      <section class="panel list-panel">
+        <div class="panel-head compact-head">
+          <h2>20 Crime Records</h2>
+          <p class="section-copy">The list below shows 20 district-specific crime records for the searched Tamil Nadu location.</p>
         </div>
-
-        <div class="forecast-toolbar">
-          <label>
-            Forecast Zone
-            <select id="forecastZone">
-              <option value="">All Zones</option>
-            </select>
-          </label>
-          <label>
-            Forecast Crime Type
-            <select id="forecastCrimeType">
-              <option value="">All Types</option>
-            </select>
-          </label>
-          <label>
-            Forecast Horizon
-            <select id="forecastHorizon">
-              <option value="7">7 Days</option>
-              <option value="14" selected>14 Days</option>
-              <option value="21">21 Days</option>
-              <option value="30">30 Days</option>
-            </select>
-          </label>
-          <button id="forecastRefreshBtn" type="button">Refresh Forecast</button>
-        </div>
-
-        <section class="forecast-stats" id="forecastStats"></section>
-
-        <div class="grid-two forecast-grid compact-forecast-grid">
-          <article class="subpanel">
-            <h3>Forecast Summary</h3>
-            <div id="forecastSummary" class="forecast-summary"></div>
-          </article>
-          <article class="subpanel">
-            <h3>Projected Zone Ranking</h3>
-            <div class="table-wrap incidents-wrap">
-              <table id="forecastZoneTable">
-                <thead>
-                  <tr>
-                    <th>Zone</th>
-                    <th>Projected Incidents</th>
-                    <th>Hotspot Rate</th>
-                    <th>Avg Risk</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </article>
-        </div>
+        <div id="crimeList" class="crime-list"></div>
       </section>
     </main>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-    <script src="/static/app.js?v=20260325c"></script>
+    <script src="/static/app.js?v=20260410d"></script>
   </body>
 </html>
-
-
-

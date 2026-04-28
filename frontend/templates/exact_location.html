@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tamil Nadu Exact Crime Location Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/static/exact_location.css?v=20260411b" />
+</head>
+<body>
+  <main class="page-shell">
+    <section class="hero-card">
+      <div class="hero-copy-wrap">
+        <p class="eyebrow">Standalone Exact-Location Feature</p>
+        <h1>Tamil Nadu Exact Crime Location Explorer</h1>
+        <p class="hero-copy">Search by district, city, town, village, or area name and view the exact place marker for the incident without changing the existing apps.</p>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span>Search Mode</span>
+            <strong>Area to Pin</strong>
+          </div>
+          <div class="hero-stat">
+            <span>Coverage</span>
+            <strong>District + Village Layer</strong>
+          </div>
+          <div class="hero-stat">
+            <span>Output</span>
+            <strong>Exact Crime Position</strong>
+          </div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a class="hero-link" href="http://127.0.0.1:8010" target="_blank" rel="noreferrer">Open 20-Credit Extension</a>
+      </div>
+    </section>
+
+    <section class="search-card">
+      <div class="control-block control-wide">
+        <label for="locationSearch">Location Search</label>
+        <input id="locationSearch" type="text" placeholder="Search Chennai, Perambur, Pollachi, Sathankulam, Srirangam..." />
+      </div>
+      <div class="control-block action-block">
+        <button id="searchButton" type="button">Show Exact Crime Locations</button>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel-card">
+        <div class="panel-head">
+          <h2>Exact Incident Map</h2>
+          <p>Each marker represents the specific area where the incident is recorded in the location layer.</p>
+        </div>
+        <div id="exactMap"></div>
+      </article>
+      <article class="panel-card insight-card">
+        <div class="panel-head">
+          <h2>Location Summary</h2>
+          <p id="summarySubtitle">Search a district, village, or area to load incident details.</p>
+        </div>
+        <div class="summary-grid" id="summaryGrid"></div>
+        <div class="highlight-card" id="highlightCard"></div>
+      </article>
+    </section>
+
+    <section class="panel-card list-card">
+      <div class="records-header">
+        <div class="panel-head">
+          <h2>Incident Records</h2>
+          <p>Area-level and village-level incident descriptions for the selected search.</p>
+        </div>
+        <div class="records-badge">Live Location Layer</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Crime Type</th>
+              <th>Exact Area</th>
+              <th>District</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody id="incidentTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/static/exact_location.js?v=20260411b"></script>
+</body>
+</html>

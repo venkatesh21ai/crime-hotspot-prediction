@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import json
 from pathlib import Path
@@ -31,7 +31,7 @@ class IndiaGeocodeService:
 
     def geocode_city(self, location_name: str) -> dict[str, Any] | None:
         query = (location_name or "").strip()
-        if not query:
+        if not query or len(query) < 3:
             return None
 
         key = query.lower()

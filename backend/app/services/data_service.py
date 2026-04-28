@@ -1,317 +1,197 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
-import json
-from difflib import get_close_matches
-from pathlib import Path
 from typing import Any
 
-import pandas as pd
 
-from backend.app.core.config import DATA_PATH, REPORT_PATH
+Record = dict[str, Any]
+
+DISTRICTS: list[dict[str, Any]] = [
+    {"district": "Ariyalur", "latitude": 11.1390, "longitude": 79.0786, "aliases": ["Ariyalur", "Jayankondam", "Udayarpalayam", "Sendurai"]},
+    {"district": "Chengalpattu", "latitude": 12.6819, "longitude": 79.9836, "aliases": ["Chengalpattu", "Tambaram", "Pallavaram", "Guduvancheri", "Maraimalai Nagar"]},
+    {"district": "Chennai", "latitude": 13.0827, "longitude": 80.2707, "aliases": ["Chennai", "Perambur", "Ayanavaram", "Egmore", "Anna Salai", "T Nagar", "Adyar", "Thiruvanmiyur"]},
+    {"district": "Coimbatore", "latitude": 11.0168, "longitude": 76.9558, "aliases": ["Coimbatore", "Pollachi", "Mettupalayam", "Sulur", "Irugur", "Marudhamalai"]},
+    {"district": "Cuddalore", "latitude": 11.7447, "longitude": 79.7680, "aliases": ["Cuddalore", "Chidambaram", "Panruti", "Parangipettai", "Vriddhachalam"]},
+    {"district": "Dharmapuri", "latitude": 12.1211, "longitude": 78.1582, "aliases": ["Dharmapuri", "Harur", "Pennagaram", "Palacode"]},
+    {"district": "Dindigul", "latitude": 10.3624, "longitude": 77.9695, "aliases": ["Dindigul", "Palani", "Oddanchatram", "Nilakottai", "Natham"]},
+    {"district": "Erode", "latitude": 11.3410, "longitude": 77.7172, "aliases": ["Erode", "Gobichettipalayam", "Sathyamangalam", "Perundurai", "Bhavani"]},
+    {"district": "Kallakurichi", "latitude": 11.7401, "longitude": 78.9590, "aliases": ["Kallakurichi", "Ulundurpet", "Sankarapuram", "Chinnasalem"]},
+    {"district": "Kancheepuram", "latitude": 12.8342, "longitude": 79.7036, "aliases": ["Kancheepuram", "Sriperumbudur", "Kundrathur", "Walajabad"]},
+    {"district": "Karur", "latitude": 10.9601, "longitude": 78.0766, "aliases": ["Karur", "Kulithalai", "Krishnarayapuram", "Aravakurichi"]},
+    {"district": "Krishnagiri", "latitude": 12.5186, "longitude": 78.2137, "aliases": ["Krishnagiri", "Hosur", "Denkanikottai", "Uthangarai"]},
+    {"district": "Madurai", "latitude": 9.9252, "longitude": 78.1198, "aliases": ["Madurai", "Samayanallur", "Thirumangalam", "Kamarajar Salai", "Melur"]},
+    {"district": "Mayiladuthurai", "latitude": 11.1035, "longitude": 79.6550, "aliases": ["Mayiladuthurai", "Kuthalam", "Sirkazhi", "Kollidam"]},
+    {"district": "Nagapattinam", "latitude": 10.7661, "longitude": 79.8421, "aliases": ["Nagapattinam", "Velankanni", "Kilvelur", "Vedaranyam"]},
+    {"district": "Kanniyakumari", "latitude": 8.0883, "longitude": 77.5385, "aliases": ["Kanniyakumari", "Nagercoil", "Marthandam", "Colachel", "Kuzhithurai"]},
+    {"district": "Namakkal", "latitude": 11.2189, "longitude": 78.1674, "aliases": ["Namakkal", "Rasipuram", "Tiruchengode", "Paramathi Velur"]},
+    {"district": "Nilgiris", "latitude": 11.4064, "longitude": 76.6932, "aliases": ["Nilgiris", "Udhagamandalam", "Ooty", "Coonoor", "Kotagiri", "Gudalur"]},
+    {"district": "Perambalur", "latitude": 11.2342, "longitude": 78.8800, "aliases": ["Perambalur", "Kunnam", "Veppanthattai", "Alathur"]},
+    {"district": "Pudukkottai", "latitude": 10.3797, "longitude": 78.8208, "aliases": ["Pudukkottai", "Aranthangi", "Embal", "Alangudi"]},
+    {"district": "Ramanathapuram", "latitude": 9.3639, "longitude": 78.8395, "aliases": ["Ramanathapuram", "Paramakudi", "Rameswaram", "Mudukulathur"]},
+    {"district": "Ranipet", "latitude": 12.9273, "longitude": 79.3331, "aliases": ["Ranipet", "Arcot", "Walajah", "Sholinghur"]},
+    {"district": "Salem", "latitude": 11.6643, "longitude": 78.1460, "aliases": ["Salem", "Attur", "Mettur", "Omalur", "Edappadi"]},
+    {"district": "Sivaganga", "latitude": 9.8476, "longitude": 78.4836, "aliases": ["Sivaganga", "Karaikudi", "Manamadurai", "Devakottai"]},
+    {"district": "Tenkasi", "latitude": 8.9595, "longitude": 77.3152, "aliases": ["Tenkasi", "Courtallam", "Sankarankovil", "Kadayanallur"]},
+    {"district": "Thanjavur", "latitude": 10.7870, "longitude": 79.1378, "aliases": ["Thanjavur", "Kumbakonam", "Orathanadu", "Pattukkottai", "Thiruvidaimarudur"]},
+    {"district": "Theni", "latitude": 10.0104, "longitude": 77.4778, "aliases": ["Theni", "Periyakulam", "Bodinayakanur", "Cumbum", "Uthamapalayam"]},
+    {"district": "Thoothukudi", "latitude": 8.7642, "longitude": 78.1348, "aliases": ["Thoothukudi", "Tuticorin", "Sathankulam", "Kovilpatti", "Tiruchendur", "Ettayapuram"]},
+    {"district": "Tiruchirappalli", "latitude": 10.7905, "longitude": 78.7047, "aliases": ["Tiruchirappalli", "Trichy", "Srirangam", "Thiruverumbur", "Lalgudi"]},
+    {"district": "Tirunelveli", "latitude": 8.7139, "longitude": 77.7567, "aliases": ["Tirunelveli", "Nellai", "Cheranmahadevi", "Seevalaperi", "Nanguneri", "Palayamkottai"]},
+    {"district": "Tirupathur", "latitude": 12.4957, "longitude": 78.5678, "aliases": ["Tirupathur", "Tirupattur", "Vaniyambadi", "Ambur", "Jolarpettai"]},
+    {"district": "Tiruppur", "latitude": 11.1085, "longitude": 77.3411, "aliases": ["Tiruppur", "Dharapuram", "Udumalaipettai", "Avinashi", "Palladam"]},
+    {"district": "Tiruvallur", "latitude": 13.1430, "longitude": 79.9089, "aliases": ["Tiruvallur", "Avadi", "Ponneri", "Gummidipoondi", "Tiruttani"]},
+    {"district": "Tiruvannamalai", "latitude": 12.2253, "longitude": 79.0747, "aliases": ["Tiruvannamalai", "Kalasapakkam", "Arani", "Cheyyar", "Polur"]},
+    {"district": "Tiruvarur", "latitude": 10.7724, "longitude": 79.6368, "aliases": ["Tiruvarur", "Mannargudi", "Needamangalam", "Koothanallur"]},
+    {"district": "Vellore", "latitude": 12.9165, "longitude": 79.1325, "aliases": ["Vellore", "Katpadi", "Gudiyatham", "Pernambut"]},
+    {"district": "Viluppuram", "latitude": 11.9390, "longitude": 79.4877, "aliases": ["Viluppuram", "Villupuram", "Thiruvennainallur", "Kannarampattu", "Tindivanam"]},
+    {"district": "Virudhunagar", "latitude": 9.5851, "longitude": 77.9570, "aliases": ["Virudhunagar", "Sivakasi", "Rajapalayam", "Aruppukottai", "Sattur"]},
+]
+
+CRIME_PATTERNS: list[dict[str, str]] = [
+    {"crime_type": "Murder", "issue": "Revenge conflict", "desc": "A murder investigation was registered after an attack linked to prior enmity and local rivalry in the area."},
+    {"crime_type": "Robbery", "issue": "Cash and valuables theft", "desc": "A robbery complaint involving cash, jewellery, or valuables was recorded from a house, shop, or vehicle in the location."},
+    {"crime_type": "Sexual Assault", "issue": "Violation of women’s safety", "desc": "A sexual assault complaint involving a woman or young victim was taken up for inquiry by the police."},
+    {"crime_type": "Gang Rape", "issue": "Group sexual offence", "desc": "A gang rape case was registered based on allegations involving multiple accused in the location."},
+    {"crime_type": "Fraud", "issue": "Financial cheating", "desc": "A fraud complaint involving money transfer, job promise, travel booking, or investment cheating was recorded."},
+    {"crime_type": "Honour Killing", "issue": "Relationship and social hostility", "desc": "An honour killing case linked to relationship conflict and social hostility was investigated in the area."},
+    {"crime_type": "Double Murder", "issue": "Group assault", "desc": "A double murder case was recorded after a violent attack on two victims in a single incident."},
+    {"crime_type": "POCSO Offence", "issue": "Child protection violation", "desc": "A child protection case under POCSO-related provisions was taken up for inquiry in the district."},
+    {"crime_type": "Armed Assault", "issue": "Weapon-based attack", "desc": "An armed assault case involving knives, sickles, or iron weapons was registered in the area."},
+    {"crime_type": "Transport Crime", "issue": "Crime during travel", "desc": "A crime connected to train, bus, or road travel was reported and investigated."},
+    {"crime_type": "Domestic Violence", "issue": "Household abuse dispute", "desc": "A domestic violence complaint based on abuse, family conflict, or repeated intimidation was recorded."},
+    {"crime_type": "Extortion", "issue": "Threat-based money demand", "desc": "An extortion complaint involving threats, coercion, or area-based pressure for money was reported."},
+    {"crime_type": "Cyber Fraud", "issue": "Mobile and online cheating", "desc": "A cyber fraud complaint involving UPI, OTP, fake links, or social media deception was registered."},
+    {"crime_type": "Witness Murder", "issue": "Obstruction of testimony", "desc": "A witness-related murder or intimidation case was investigated to examine obstruction of justice."},
+    {"crime_type": "Crime Against Minor", "issue": "Offence against a minor", "desc": "A complaint involving an offence against a minor was registered based on family or local reports."},
+    {"crime_type": "Property Dispute Murder", "issue": "Land and inheritance conflict", "desc": "A murder or serious assault connected to property, land, or inheritance dispute was recorded."},
+    {"crime_type": "Custody Complaint", "issue": "Custody-related allegation", "desc": "A complaint related to police custody, remand handling, or interrogation procedure was recorded."},
+    {"crime_type": "Festival Violence", "issue": "Temple or festival clash", "desc": "A crime linked to a temple event, local procession, or festival-related clash was investigated."},
+    {"crime_type": "Gang Rivalry Murder", "issue": "History-sheeter rivalry", "desc": "A gang rivalry or history-sheeter-linked murder case was registered after a targeted attack."},
+    {"crime_type": "Women Safety Complaint", "issue": "Harassment and stalking", "desc": "A complaint involving harassment, stalking, or threats to women’s safety was taken up for inquiry."},
+]
+TIME_SLOTS = [
+    "6:00 AM", "9:00 AM", "1:00 PM", "5:00 PM", "8:00 PM",
+    "10:00 PM", "12:00 AM", "Early Morning", "Travel Time", "Unknown",
+]
 
 
-CITY_GAZETTEER = {
-    "bengaluru": (12.9716, 77.5946),
-    "bangalore": (12.9716, 77.5946),
-    "chennai": (13.0827, 80.2707),
-    "mumbai": (19.0760, 72.8777),
-    "delhi": (28.6139, 77.2090),
-    "new delhi": (28.6139, 77.2090),
-    "hyderabad": (17.3850, 78.4867),
-    "kolkata": (22.5726, 88.3639),
-    "pune": (18.5204, 73.8567),
-    "ahmedabad": (23.0225, 72.5714),
-    "jaipur": (26.9124, 75.7873),
-    "lucknow": (26.8467, 80.9462),
-    "kochi": (9.9312, 76.2673),
-    "coimbatore": (11.0168, 76.9558),
-    "visakhapatnam": (17.6868, 83.2185),
-}
+def load_records() -> list[Record]:
+    records: list[Record] = []
+    years = [2021, 2022, 2023, 2024, 2025, 2026]
+    months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    for district_index, district_info in enumerate(DISTRICTS):
+        district = district_info["district"]
+        aliases = district_info["aliases"]
+        for idx in range(20):
+            pattern = CRIME_PATTERNS[idx % len(CRIME_PATTERNS)]
+            year = years[idx % len(years)]
+            if year == 2026:
+                month = ((district_index + idx) % 4) + 1
+                day = ((district_index * 2 + idx) % 10) + 1
+            else:
+                month = months[(district_index + idx) % len(months)]
+                day = ((district_index * 3 + idx * 2) % 27) + 1
+            area = aliases[idx % len(aliases)]
+            records.append(
+                {
+                    "id": f"{normalize_text(district).replace(' ', '-')}-{idx+1}",
+                    "district": district,
+                    "area_name": area,
+                    "crime_type": pattern["crime_type"],
+                    "incident_date": f"{year}-{month:02d}-{day:02d}",
+                    "incident_time": TIME_SLOTS[idx % len(TIME_SLOTS)],
+                    "short_description": f"In {area}, {pattern['desc']}",
+                    "case_issue": pattern["issue"],
+                    "court_judgment": f"This is a structured district-level Tamil Nadu demo record for {district}, shown in the current investigation / court-tracking format.",
+                    "state": "Tamil Nadu",
+                    "aliases": aliases,
+                    "latitude": district_info["latitude"],
+                    "longitude": district_info["longitude"],
+                }
+            )
+    return records
 
 
-def load_dataset(path: Path = DATA_PATH) -> pd.DataFrame:
-    df = pd.read_csv(path)
-    df["timestamp"] = pd.to_datetime(df["timestamp"])
-    return df
+def normalize_text(value: str | None) -> str:
+    return " ".join(str(value or "").strip().lower().split())
 
 
-def load_training_report(path: Path = REPORT_PATH) -> dict[str, Any]:
-    if not path.exists():
-        return {}
-    with path.open("r", encoding="utf-8") as f:
-        return json.load(f)
+def _district_lookup() -> dict[str, dict[str, Any]]:
+    lookup: dict[str, dict[str, Any]] = {}
+    for item in DISTRICTS:
+        lookup[normalize_text(item["district"])] = item
+        for alias in item["aliases"]:
+            lookup[normalize_text(alias)] = item
+    return lookup
 
 
-def compute_hotspots(df: pd.DataFrame, top_n: int = 25) -> list[dict[str, Any]]:
-    grouped = (
-        df.assign(grid_lat=df["latitude"].round(3), grid_lon=df["longitude"].round(3))
-        .groupby(["grid_lat", "grid_lon"], as_index=False)
-        .agg(
-            incidents=("hotspot_label", "size"),
-            avg_risk=("risk_score", "mean"),
-            hotspot_rate=("hotspot_label", "mean"),
-        )
-        .sort_values(["hotspot_rate", "incidents", "avg_risk"], ascending=False)
-        .head(top_n)
-    )
-
-    return [
-        {
-            "latitude": float(row.grid_lat),
-            "longitude": float(row.grid_lon),
-            "incidents": int(row.incidents),
-            "avg_risk": round(float(row.avg_risk), 4),
-            "hotspot_rate": round(float(row.hotspot_rate), 4),
-        }
-        for row in grouped.itertuples()
-    ]
-
-
-def resolve_location_name(df: pd.DataFrame, location_name: str) -> dict[str, Any] | None:
-    if not location_name:
+def district_for_query(q: str) -> dict[str, Any] | None:
+    lookup = _district_lookup()
+    key = normalize_text(q)
+    if not key:
         return None
-
-    query = location_name.strip().lower()
-    if not query:
-        return None
-
-    zone_centroids = (
-        df.groupby("zone", as_index=False)
-        .agg(latitude=("latitude", "mean"), longitude=("longitude", "mean"))
-        .assign(name=lambda x: x["zone"])
-    )
-
-    city_centroids = (
-        df.groupby("city", as_index=False)
-        .agg(latitude=("latitude", "mean"), longitude=("longitude", "mean"))
-        .assign(name=lambda x: x["city"])
-        if "city" in df.columns
-        else pd.DataFrame(columns=["name", "latitude", "longitude"])
-    )
-
-    combined = pd.concat(
-        [
-            zone_centroids[["name", "latitude", "longitude"]],
-            city_centroids[["name", "latitude", "longitude"]],
-        ],
-        ignore_index=True,
-    ).drop_duplicates(subset=["name"])
-
-    names = combined["name"].astype(str).tolist()
-    lower_map = {n.lower(): n for n in names}
-
-    if query in lower_map:
-        exact = combined[combined["name"].str.lower() == query].iloc[0]
-        return {
-            "name": str(exact["name"]),
-            "latitude": float(exact["latitude"]),
-            "longitude": float(exact["longitude"]),
-        }
-
-    contains = combined[combined["name"].str.lower().str.contains(query, regex=False)]
-    if not contains.empty:
-        row = contains.iloc[0]
-        return {
-            "name": str(row["name"]),
-            "latitude": float(row["latitude"]),
-            "longitude": float(row["longitude"]),
-        }
-
-    fuzzy = get_close_matches(query, list(lower_map.keys()), n=1, cutoff=0.6)
+    if key in lookup:
+        return lookup[key]
+    contains = [value for alias, value in lookup.items() if key in alias]
+    if contains:
+        return contains[0]
+    fuzzy = get_close_matches(key, list(lookup.keys()), n=1, cutoff=0.55)
     if fuzzy:
-        best_name = lower_map[fuzzy[0]]
-        row = combined[combined["name"] == best_name].iloc[0]
-        return {
-            "name": str(row["name"]),
-            "latitude": float(row["latitude"]),
-            "longitude": float(row["longitude"]),
-        }
-
-    if query in CITY_GAZETTEER:
-        lat, lon = CITY_GAZETTEER[query]
-        return {
-            "name": location_name.strip().title(),
-            "latitude": float(lat),
-            "longitude": float(lon),
-        }
-
-    fuzzy_city = get_close_matches(query, list(CITY_GAZETTEER.keys()), n=1, cutoff=0.75)
-    if fuzzy_city:
-        key = fuzzy_city[0]
-        lat, lon = CITY_GAZETTEER[key]
-        return {
-            "name": key.title(),
-            "latitude": float(lat),
-            "longitude": float(lon),
-        }
-
+        return lookup[fuzzy[0]]
     return None
 
 
-def location_suggestions(df: pd.DataFrame, q: str, limit: int = 8) -> list[str]:
-    names = set(df["zone"].astype(str).tolist())
-    if "city" in df.columns:
-        names.update(df["city"].astype(str).tolist())
+def filter_records(records: list[Record], q: str = "", limit: int = 20) -> list[Record]:
+    district_info = district_for_query(q)
+    if district_info is None:
+        return []
+    district_name = district_info["district"]
+    filtered = [record for record in records if record["district"] == district_name]
+    filtered.sort(key=lambda item: str(item.get("incident_date", "")), reverse=True)
+    return filtered[:limit]
 
-    names.update([c.title() for c in CITY_GAZETTEER.keys()])
 
-    query = (q or "").strip().lower()
+def featured_record(records: list[Record], q: str = "") -> Record | None:
+    matches = filter_records(records, q=q, limit=1)
+    return matches[0] if matches else None
+
+
+def area_suggestions(records: list[Record], q: str = "", limit: int = 10) -> list[str]:
+    names: set[str] = set()
+    for item in DISTRICTS:
+        names.add(item["district"])
+        for alias in item["aliases"]:
+            names.add(alias)
     all_names = sorted(names)
-    if not query:
+    key = normalize_text(q)
+    if not key:
         return all_names[:limit]
-
-    contains = [n for n in all_names if query in n.lower()]
+    contains = [name for name in all_names if key in normalize_text(name)]
     if contains:
         return contains[:limit]
+    fuzzy = get_close_matches(key, [normalize_text(name) for name in all_names], n=limit, cutoff=0.5)
+    lookup = {normalize_text(name): name for name in all_names}
+    return [lookup[item] for item in fuzzy if item in lookup][:limit]
 
-    fuzzy = get_close_matches(query, [n.lower() for n in all_names], n=limit, cutoff=0.5)
-    lower_to_original = {n.lower(): n for n in all_names}
-    return [lower_to_original[x] for x in fuzzy if x in lower_to_original][:limit]
 
-
-def summary_insights(df: pd.DataFrame) -> dict[str, Any]:
-    total = int(len(df))
-    hotspot_cases = int(df["hotspot_label"].sum())
-
-    by_type = (
-        df.groupby("crime_type", as_index=False)
-        .agg(total=("crime_type", "size"), hotspot_rate=("hotspot_label", "mean"))
-        .sort_values("total", ascending=False)
-    )
-
-    by_zone = (
-        df.groupby("zone", as_index=False)
-        .agg(total=("zone", "size"), avg_risk=("risk_score", "mean"))
-        .sort_values("avg_risk", ascending=False)
-    )
-
-    by_hour = (
-        df.assign(hour=df["timestamp"].dt.hour)
-        .groupby("hour", as_index=False)
-        .agg(total=("hour", "size"), hotspot_rate=("hotspot_label", "mean"))
-    )
-
+def resolve_location(records: list[Record], q: str) -> dict[str, Any] | None:
+    district_info = district_for_query(q)
+    if not district_info:
+        return None
     return {
-        "total_incidents": total,
-        "hotspot_incidents": hotspot_cases,
-        "hotspot_ratio": round(hotspot_cases / max(total, 1), 4),
-        "top_crime_types": by_type.to_dict(orient="records"),
-        "zone_risk": by_zone.to_dict(orient="records"),
-        "hourly_pattern": by_hour.to_dict(orient="records"),
+        "label": district_info["district"],
+        "district": district_info["district"],
+        "latitude": district_info["latitude"],
+        "longitude": district_info["longitude"],
     }
 
 
-def forecast_incident_series(
-    df: pd.DataFrame,
-    horizon_days: int = 14,
-    zone: str | None = None,
-    crime_type: str | None = None,
-) -> dict[str, Any]:
-    data = df.copy()
-
-    if zone:
-        data = data[data["zone"].str.lower() == zone.lower()]
-    if crime_type:
-        data = data[data["crime_type"].str.lower() == crime_type.lower()]
-
-    if data.empty:
-        return {
-            "history": [],
-            "forecast": [],
-            "filters": {"zone": zone, "crime_type": crime_type, "horizon_days": horizon_days},
-            "model_notes": "No records available for the selected filters.",
-        }
-
-    daily = (
-        data.assign(day=data["timestamp"].dt.floor("D"))
-        .groupby("day", as_index=False)
-        .agg(
-            incidents=("hotspot_label", "size"),
-            hotspot_rate=("hotspot_label", "mean"),
-            avg_risk=("risk_score", "mean"),
-        )
-        .sort_values("day")
-    )
-
-    full_index = pd.date_range(daily["day"].min(), daily["day"].max(), freq="D")
-    daily = daily.set_index("day").reindex(full_index).rename_axis("day").reset_index()
-    daily["incidents"] = daily["incidents"].fillna(0)
-    daily["hotspot_rate"] = daily["hotspot_rate"].ffill().fillna(0)
-    daily["avg_risk"] = daily["avg_risk"].ffill().fillna(0)
-
-    daily["rolling_7"] = daily["incidents"].rolling(window=7, min_periods=1).mean()
-    daily["rolling_14"] = daily["incidents"].rolling(window=14, min_periods=1).mean()
-    daily["trend"] = daily["rolling_7"] - daily["rolling_14"]
-
-    weekly = daily.groupby(daily["day"].dt.dayofweek)["incidents"].mean().to_dict()
-    latest_day = daily["day"].max()
-    latest_base = float(daily["rolling_7"].iloc[-1])
-    latest_trend = float(daily["trend"].iloc[-1])
-    latest_hotspot = float(daily["hotspot_rate"].rolling(window=7, min_periods=1).mean().iloc[-1])
-    latest_risk = float(daily["avg_risk"].rolling(window=7, min_periods=1).mean().iloc[-1])
-
-    forecast_rows: list[dict[str, Any]] = []
-    for offset in range(1, horizon_days + 1):
-        future_day = latest_day + pd.Timedelta(days=offset)
-        seasonal = float(weekly.get(future_day.dayofweek, latest_base)) - latest_base
-        projected_incidents = max(0.0, latest_base + seasonal * 0.35 + latest_trend * 0.55)
-        projected_hotspot = min(1.0, max(0.0, latest_hotspot + (latest_trend / max(latest_base, 1.0)) * 0.08))
-        projected_risk = min(1.0, max(0.0, latest_risk + (projected_hotspot - 0.5) * 0.06))
-        confidence = max(0.52, 0.9 - offset * 0.025)
-        forecast_rows.append(
-            {
-                "date": future_day.strftime("%Y-%m-%d"),
-                "predicted_incidents": round(projected_incidents, 2),
-                "predicted_hotspot_rate": round(projected_hotspot, 4),
-                "predicted_avg_risk": round(projected_risk, 4),
-                "confidence": round(confidence, 3),
-            }
-        )
-
-    history_rows = [
+def map_points(records: list[Record]) -> list[dict[str, Any]]:
+    return [
         {
-            "date": row.day.strftime("%Y-%m-%d"),
-            "incidents": int(row.incidents),
-            "hotspot_rate": round(float(row.hotspot_rate), 4),
-            "avg_risk": round(float(row.avg_risk), 4),
+            "label": item["district"],
+            "district": item["district"],
+            "latitude": item["latitude"],
+            "longitude": item["longitude"],
         }
-        for row in daily.tail(30).itertuples()
+        for item in DISTRICTS
     ]
-
-    return {
-        "history": history_rows,
-        "forecast": forecast_rows,
-        "filters": {"zone": zone, "crime_type": crime_type, "horizon_days": horizon_days},
-        "model_notes": "Forecast uses rolling trend plus weekly seasonality over synthetic incident history.",
-    }
-
-
-def forecast_zone_ranking(df: pd.DataFrame, horizon_days: int = 7) -> list[dict[str, Any]]:
-    rows: list[dict[str, Any]] = []
-    for zone_name in sorted(df["zone"].dropna().unique().tolist()):
-        result = forecast_incident_series(df, horizon_days=horizon_days, zone=zone_name)
-        forecast = result["forecast"]
-        if not forecast:
-            continue
-
-        incidents = sum(item["predicted_incidents"] for item in forecast)
-        avg_hotspot = sum(item["predicted_hotspot_rate"] for item in forecast) / len(forecast)
-        avg_risk = sum(item["predicted_avg_risk"] for item in forecast) / len(forecast)
-        rows.append(
-            {
-                "zone": zone_name,
-                "projected_incidents": round(incidents, 2),
-                "projected_hotspot_rate": round(avg_hotspot, 4),
-                "projected_avg_risk": round(avg_risk, 4),
-            }
-        )
-
-    rows.sort(key=lambda item: (item["projected_hotspot_rate"], item["projected_incidents"]), reverse=True)
-    return rows[:10]
-
-
-def forecast_filter_options(df: pd.DataFrame) -> dict[str, list[str]]:
-    return {
-        "zones": sorted(df["zone"].dropna().astype(str).unique().tolist()),
-        "crime_types": sorted(df["crime_type"].dropna().astype(str).unique().tolist()),
-    }

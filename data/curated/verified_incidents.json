@@ -1,0 +1,52 @@
+﻿[
+  {
+    "id": "sathankulam-lockup-death-2020",
+    "title": "Sathankulam Lockup Death Case",
+    "incident_date": "2020-06-19",
+    "crime_type": "Custodial Death",
+    "severity": "Critical",
+    "exact_location": "Sathankulam Police Station",
+    "area_name": "Sathankulam",
+    "village_or_area": "Sathankulam Town",
+    "district": "Thoothukudi",
+    "state": "Tamil Nadu",
+    "latitude": 8.4393,
+    "longitude": 77.9132,
+    "description": "Custodial death case associated with Jeyaraj and Bennix after detention linked to Sathankulam Police Station.",
+    "source_title": "Indian Express report on protests over custodial deaths",
+    "source_url": "https://indianexpress.com/article/cities/chennai/protests-in-tamil-nadu-town-over-custodial-death-thoothukudi-6472816/lite/",
+    "aliases": [
+      "Sathankulam",
+      "Sathankulam Police Station",
+      "Sathankulam lockup death",
+      "Sathankulam custodial death",
+      "Jeyaraj Bennix case",
+      "Thoothukudi Sathankulam"
+    ]
+  },
+  {
+    "id": "karunya-nagar-elephant-attack-2017",
+    "title": "Karunya Nagar Elephant Attack",
+    "incident_date": "2017-03-05",
+    "crime_type": "Wildlife Attack",
+    "severity": "Critical",
+    "exact_location": "Perumalkovilpathi Tribal Settlement",
+    "area_name": "Karunya Nagar",
+    "village_or_area": "Perumalkovilpathi",
+    "district": "Coimbatore",
+    "state": "Tamil Nadu",
+    "latitude": 10.9393,
+    "longitude": 76.7466,
+    "description": "Wild elephant attack record involving a resident from Perumalkovilpathi, a tribal settlement near Karunya Nagar.",
+    "source_title": "Times of India report on elephant attack near Karunya Nagar",
+    "source_url": "https://timesofindia.indiatimes.com/city/coimbatore/elephants-trample-2-to-death-in-coimbatore/articleshow/57506504.cms",
+    "aliases": [
+      "Karunya Nagar",
+      "Perumalkovilpathi",
+      "Perumalkovilpathi village",
+      "Perumalkovilpathi tribal settlement",
+      "Karunya Nagar elephant attack",
+      "Coimbatore Karunya Nagar"
+    ]
+  }
+]

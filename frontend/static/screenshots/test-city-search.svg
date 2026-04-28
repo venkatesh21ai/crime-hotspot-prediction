@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+  <rect width="1200" height="720" rx="26" fill="#f6faff"/>
+  <rect x="38" y="34" width="1124" height="94" rx="18" fill="#ffffff" stroke="#d9e2f0"/>
+  <text x="66" y="76" fill="#11315e" font-family="Arial, sans-serif" font-size="34" font-weight="700">Test Screenshot B</text>
+  <text x="66" y="108" fill="#5d6b84" font-family="Arial, sans-serif" font-size="22">City search, geocoding, and automatic map pin placement.</text>
+  <rect x="38" y="154" width="690" height="528" rx="22" fill="#ffffff" stroke="#d9e2f0"/>
+  <rect x="74" y="194" width="618" height="416" rx="20" fill="#e9eef8" stroke="#cad7eb"/>
+  <circle cx="396" cy="398" r="20" fill="#1457ff"/>
+  <path d="M396 346 C430 346 456 374 456 406 C456 460 396 514 396 514 C396 514 336 460 336 406 C336 374 362 346 396 346 Z" fill="#1457ff" opacity="0.9"/>
+  <rect x="764" y="154" width="398" height="528" rx="22" fill="#ffffff" stroke="#d9e2f0"/>
+  <rect x="798" y="196" width="330" height="58" rx="14" fill="#edf4ff"/>
+  <rect x="798" y="280" width="330" height="58" rx="14" fill="#f5f8fe" stroke="#d9e2f0"/>
+  <rect x="798" y="362" width="330" height="58" rx="14" fill="#f5f8fe" stroke="#d9e2f0"/>
+  <rect x="798" y="444" width="330" height="58" rx="14" fill="#f5f8fe" stroke="#d9e2f0"/>
+  <rect x="798" y="540" width="220" height="68" rx="14" fill="#1457ff"/>
+</svg>

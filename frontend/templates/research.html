@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tamil Nadu Crime Intelligence Research Extension</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/static/research.css?v=20260411c" />
+</head>
+<body>
+  <main class="page-shell">
+    <section class="hero-card">
+      <div>
+        <p class="eyebrow">20-Credit Research Extension</p>
+        <h1>Tamil Nadu Crime Intelligence and Real-Time Monitoring Lab</h1>
+        <p class="hero-copy">
+          Separate research module with monthly monitoring, district-wise search, model comparison, and real-time outlook.
+          The original application remains untouched and can continue running independently.
+        </p>
+      </div>
+      <a class="hero-link" href="http://127.0.0.1:8000" target="_blank" rel="noreferrer">Open Existing Demo</a>
+    </section>
+
+    <section class="overview-grid" id="overviewCards"></section>
+
+    <section class="controls-card">
+      <div class="control-block control-wide">
+        <label for="districtSearch">District / Area Search</label>
+        <input id="districtSearch" type="text" placeholder="Search Chennai, Madurai, Pollachi, Srirangam, Sathankulam..." />
+      </div>
+      <div class="control-block">
+        <label for="districtSelect">Resolved District</label>
+        <select id="districtSelect"></select>
+      </div>
+      <div class="control-block">
+        <label for="yearSelect">Year</label>
+        <select id="yearSelect"></select>
+      </div>
+      <div class="control-block">
+        <label for="monthSelect">Month</label>
+        <select id="monthSelect"></select>
+      </div>
+      <div class="control-block action-block">
+        <button id="loadDistrictButton" type="button">Load District View</button>
+      </div>
+    </section>
+
+    <section class="top-grid">
+      <article class="panel-card map-card">
+        <div class="panel-head">
+          <h2>District Map</h2>
+          <p>Click a marker to load the district into the research monitor.</p>
+        </div>
+        <div id="researchMap"></div>
+      </article>
+
+      <article class="panel-card live-card">
+        <div class="panel-head">
+          <h2>Live District Monitor</h2>
+          <p id="monitorSubtitle">Select a district to view the latest monthly operational snapshot.</p>
+        </div>
+        <div class="live-metrics" id="liveMetrics"></div>
+        <div class="narrative-card" id="snapshotNarrative"></div>
+      </article>
+    </section>
+
+    <section class="chart-grid">
+      <article class="panel-card">
+        <div class="panel-head">
+          <h2>Monthly Incident Trend</h2>
+          <p>Incident counts for the selected district across the full monitoring window.</p>
+        </div>
+        <canvas id="trendChart"></canvas>
+      </article>
+      <article class="panel-card">
+        <div class="panel-head">
+          <h2>Crime Mix for Selected Month</h2>
+          <p>Monthly crime category distribution for the selected district and month.</p>
+        </div>
+        <canvas id="crimeMixChart"></canvas>
+      </article>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel-card">
+        <div class="panel-head">
+          <h2>Five-Model Comparison</h2>
+          <p>Classification models trained on the monthly intelligence lab dataset.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1</th>
+                <th>ROC-AUC</th>
+              </tr>
+            </thead>
+            <tbody id="modelTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+      <article class="panel-card">
+        <div class="panel-head">
+          <h2>Near-Term Forecast</h2>
+          <p>Three-month projected outlook generated from the latest district signal.</p>
+        </div>
+        <div class="forecast-list" id="forecastList"></div>
+      </article>
+    </section>
+
+    <section class="upload-grid">
+      <article class="panel-card">
+        <div class="panel-head">
+          <h2>Official Monthly Data Upload</h2>
+          <p>Upload a Tamil Nadu monthly crime CSV from official or departmental records. This powers the exact-month result table without changing the research model lab.</p>
+        </div>
+        <div class="upload-box">
+          <label for="officialCsvFile">Official Monthly CSV</label>
+          <input id="officialCsvFile" type="file" accept=".csv" />
+          <button id="uploadOfficialButton" type="button">Upload Official Monthly File</button>
+          <p class="helper-copy">Use the template in <code>data/monthly_real/official_month_upload_template.csv</code> if you need the required column format.</p>
+          <div class="upload-status" id="uploadStatus">No official file uploaded yet. The extension is currently using the internal research lab dataset.</div>
+        </div>
+      </article>
+      <article class="panel-card">
+        <div class="panel-head">
+          <h2>Exact Month Result</h2>
+          <p>Shows crime details for the selected district, year, and month from the currently active exact-month source.</p>
+        </div>
+        <div class="exact-month-metrics" id="exactMonthMetrics"></div>
+      </article>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-head">
+        <h2>Exact Month Crime Table</h2>
+        <p>Monthly district-wise result table for the chosen year and month. If an official CSV has been uploaded, this section reflects that exact uploaded data.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>District</th>
+              <th>Month</th>
+              <th>Total Incidents</th>
+              <th>Murder</th>
+              <th>Women Safety</th>
+              <th>Sexual Offence</th>
+              <th>Cyber Crime</th>
+              <th>Property Crime</th>
+              <th>Arrests</th>
+              <th>Charge Sheet Rate</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="exactMonthTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="/static/research.js?v=20260411c"></script>
+</body>
+</html>
